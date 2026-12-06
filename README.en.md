@@ -17,7 +17,7 @@ Pick the package by your **copy's ID**.
 | PSP | `ULUS-10072` | `v1.0` | - | `UMD_DATA.BIN` |
 | Xbox | `5553004C` | `v1.0` | - | Title ID in the `default.xbe` certificate |
 | X360 | `555307D3` | `v1.0` | - | Title ID in `default.xex` |
-| PC (WIN) | `KK-WIN` | `v2.0` | Translation fully redone, with more consistent terms and dialogue. | Provisional project identifier. The original edition is still being validated |
+| PC (WIN) | `KK-WIN` | `v2.0` | Translation fully redone, with more consistent terms and dialogue. | **Signature Edition** of the game. The PC version has no code of its own, so `KK-WIN` is the project identifier |
 
 The translation debuted on PS2 in 2023. `v2.0` updates the PS2 and PC `v1.0`.
 
