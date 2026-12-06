@@ -3,15 +3,11 @@ using System.Collections.Generic;
 
 namespace KingKongPatch
 {
-    // Edite somente os valores (lado direito) e execute build.bat novamente.
-    // As chaves precisam permanecer iguais aos textos da DLL inglesa original.
-    // Rótulos seguem as maiúsculas do inglês; de/do/da/em/para/e ficam em minúsculas.
     internal static class Traducoes
     {
         internal static readonly Dictionary<string, string> Textos =
             new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            // Títulos, abas, botões e diálogos.
             { "About", "Sobre" },
             { "About SettingsApplication", "Sobre o configurador" },
             { "Peter Jackson's King Kong SettingsApplication Version 1.0", "Configurações de Peter Jackson's King Kong — Versão 1.0" },
@@ -49,7 +45,6 @@ namespace KingKongPatch
             { "Default 2", "Padrão 2" },
             { "Default Joystick", "Padrão do controle" },
 
-            // Vídeo, áudio e opções avançadas. Siglas e nomes de APIs são mantidos.
             { "32 Bit", "32 bits" },
             { "24 Bit", "24 bits" },
             { "16 Bit", "16 bits" },
@@ -89,7 +84,6 @@ namespace KingKongPatch
             { "Vegetation Density", "Densidade da vegetação" },
             { "AfterFX level", "Nível dos efeitos visuais" },
 
-            // Avisos do launcher, DirectX, vídeo e dispositivos de entrada.
             { "This key cannot be changed", "Esta tecla não pode ser alterada." },
             { "Peter Jackson's King Kong not properly installed. Please install Peter Jackson's King Kong.", "Peter Jackson's King Kong não está instalado corretamente. Instale Peter Jackson's King Kong." },
             { "DirectX 8.1 or better is not properly installed.", "O DirectX 8.1 ou superior não está instalado corretamente." },
@@ -123,7 +117,6 @@ namespace KingKongPatch
             { "An error has occured while detecting the gamepad.", "Ocorreu um erro ao detectar o controle." },
             { "An error has occured while reading input from gamepad.", "Ocorreu um erro ao ler os comandos do controle." },
 
-            // Ações de Jack e King Kong.
             { "Precise Aim", "Mira precisa" },
             { "Arm Togle", "Erguer/baixar arma" },
             { "Jump", "Pular" },
@@ -150,7 +143,6 @@ namespace KingKongPatch
             { "Rage", "Fúria" },
             { "Run", "Correr" },
 
-            // Mouse, controle e nomes das teclas.
             { "Left mouse button", "Botão esquerdo do mouse" },
             { "Right mouse button", "Botão direito do mouse" },
             { "Center mouse button", "Botão central do mouse" },
@@ -217,7 +209,6 @@ namespace KingKongPatch
             { "Mail", "E-mail" },
             { "Media select", "Selecionar mídia" },
 
-            // Textos genéricos da biblioteca MFC presentes na própria DLL.
             { "New", "Novo" },
             { "&New ", "&Novo " },
             { "&Help", "A&juda" },
@@ -299,8 +290,43 @@ namespace KingKongPatch
             { "Uncheck", "Desmarcar" },
             { "Check", "Marcar" },
             { "Mixed", "Misto" },
+            { "About RegistrationReminder", "Sobre o RegistrationReminder" },
+            { "Product Registration", "Registro do produto" },
+            { "There are several benifits to registering the product", "Registrar o produto traz várias vantagens" },
+            { "Please register it soon!", "Registre-o em breve!" },
+            { "Register now", "Registrar agora" },
+            { "Register later in ", "Lembrar em " },
+            { "Never register", "Nunca registrar" },
+            { "day(s)", "dia(s)" },
+            { "&About RegistrationReminder...", "&Sobre o RegistrationReminder..." },
+            { "&File", "&Arquivo" },
+            { "E&xit", "&Sair" },
+            { "&About ...", "&Sobre..." },
+            { "MCEAppLauncher Version 1.0", "MCEAppLauncher versão 1.0" },
+            { "Uninstall Error !!!", "Erro ao desinstalar!" },
             { "TODO: Place controls here.", "A implementar: insira os controles aqui." }
         };
+
+        private static readonly Dictionary<int, string> CheckApplication = new Dictionary<int, string>
+        {
+            { 129, "O DirectX 9 não está instalado corretamente. Instale o DirectX 9." },
+            { 130, "O EAX não está instalado corretamente. Instale o Creative EAX." },
+            { 131, "King Kong não está instalado corretamente. Instale King Kong." },
+            { 132, "King Kong" },
+            { 133, "O driver da placa de vídeo não é compatível com DirectX 9. Instale um driver mais recente." },
+            { 134, "O DirectX 9 instalado é anterior à versão 9.0b. Instale a versão 9.0b ou superior." },
+            { 135, "Os drivers da placa de vídeo estão desatualizados e podem causar problemas no jogo. Deseja continuar?" },
+            { 136, "O antialiasing está ativado na placa de vídeo. Isso pode causar problemas em King Kong." },
+            { 137, "Erro ao obter informações da placa de vídeo." },
+            { 138, "Erro ao gravar no Registro. Reinicie o aplicativo \"Settings Application\"." }
+        };
+
+        internal static bool TraduzirPorId(string arquivo, int id, out string traduzido)
+        {
+            traduzido = null;
+            return string.Equals(arquivo, "CheckApplication.exe", StringComparison.OrdinalIgnoreCase)
+                && CheckApplication.TryGetValue(id, out traduzido);
+        }
 
         internal static string Traduzir(string original)
         {

@@ -26,7 +26,6 @@ namespace KingKongPatch
 
         internal static List<Recurso> Ler(string arquivo)
         {
-            // AS_DATAFILE | AS_IMAGE_RESOURCE: lê recursos sem executar DllMain.
             IntPtr modulo = LoadLibraryExW(arquivo, IntPtr.Zero, 0x22);
             if (modulo == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
             List<Recurso> resultado = new List<Recurso>();
@@ -91,7 +90,7 @@ namespace KingKongPatch
             return (ushort)id;
         }
 
-        internal static List<Recurso> Traduzir(List<Recurso> originais)
+        internal static List<Recurso> Traduzir(List<Recurso> originais, string arquivo)
         {
             List<Recurso> resultado = new List<Recurso>();
             foreach (Recurso r in originais)
@@ -99,17 +98,18 @@ namespace KingKongPatch
                 byte[] dados = r.Dados;
                 switch (r.Tipo)
                 {
-                    case 6: dados = Tabela(dados); break;       // RT_STRING, UTF-16LE
-                    case 5: dados = Dialogo(dados); break;     // RT_DIALOG, UTF-16LE
-                    case 23: dados = Html(dados); break;       // RT_HTML, Windows-1252
-                    case 240: dados = DlgInit(dados); break;   // RT_DLGINIT, Windows-1252
+                    case 4: dados = Menu(dados); break;
+                    case 6: dados = Tabela(dados, r.Nome, arquivo); break;
+                    case 5: dados = Dialogo(dados); break;
+                    case 23: dados = Html(dados); break;
+                    case 240: dados = DlgInit(dados); break;
                 }
                 resultado.Add(new Recurso(r.Tipo, r.Nome, r.Idioma, dados));
             }
             return resultado;
         }
 
-        private static byte[] Tabela(byte[] dados)
+        private static byte[] Tabela(byte[] dados, ushort bloco, string arquivo)
         {
             using (BinaryReader r = new BinaryReader(new MemoryStream(dados), Unicode))
             using (MemoryStream saida = new MemoryStream())
@@ -118,7 +118,10 @@ namespace KingKongPatch
                 for (int i = 0; i < 16; i++)
                 {
                     string texto = Unicode.GetString(LerBytes(r, r.ReadUInt16() * 2));
-                    texto = Traducoes.Traduzir(texto);
+                    string porId;
+                    int id = (bloco - 1) * 16 + i;
+                    texto = texto.Length > 0 && Traducoes.TraduzirPorId(arquivo, id, out porId)
+                        ? porId : Traducoes.Traduzir(texto);
                     w.Write(checked((ushort)texto.Length));
                     w.Write(Unicode.GetBytes(texto));
                 }
@@ -127,9 +130,35 @@ namespace KingKongPatch
             }
         }
 
+        private static byte[] Menu(byte[] dados)
+        {
+            if (dados.Length < 4 || BitConverter.ToUInt16(dados, 0) != 0) return dados;
+            using (BinaryReader r = new BinaryReader(new MemoryStream(dados), Unicode))
+            using (MemoryStream saida = new MemoryStream())
+            using (BinaryWriter w = new BinaryWriter(saida, Unicode))
+            {
+                w.Write(LerBytes(r, 4 + BitConverter.ToUInt16(dados, 2)));
+                ItensMenu(r, w);
+                Fim(r);
+                return saida.ToArray();
+            }
+        }
+
+        private static void ItensMenu(BinaryReader r, BinaryWriter w)
+        {
+            while (true)
+            {
+                ushort flags = r.ReadUInt16();
+                w.Write(flags);
+                if ((flags & 0x10) == 0) w.Write(r.ReadUInt16());
+                Campo(r, w, true);
+                if ((flags & 0x10) != 0) ItensMenu(r, w);
+                if ((flags & 0x80) != 0) return;
+            }
+        }
+
         private static byte[] Dialogo(byte[] dados)
         {
-            // Templates documentados pelo Win32; alinhar cada controle a DWORD é obrigatório.
             bool ex = dados.Length >= 4 && dados[0] == 1 && dados[1] == 0 && dados[2] == 255 && dados[3] == 255;
             using (BinaryReader r = new BinaryReader(new MemoryStream(dados), Unicode))
             using (MemoryStream saida = new MemoryStream())
@@ -139,21 +168,21 @@ namespace KingKongPatch
                 w.Write(cabecalho);
                 ushort controles = BitConverter.ToUInt16(cabecalho, ex ? 16 : 8);
                 uint estilo = BitConverter.ToUInt32(cabecalho, ex ? 12 : 0);
-                Campo(r, w, false); // menu
-                Campo(r, w, false); // classe
-                Campo(r, w, true);  // título
+                Campo(r, w, false);
+                Campo(r, w, false);
+                Campo(r, w, true);
                 if ((estilo & 0x40) != 0)
                 {
                     w.Write(LerBytes(r, ex ? 6 : 2));
-                    Campo(r, w, false); // fonte
+                    Campo(r, w, false);
                 }
                 for (int i = 0; i < controles; i++)
                 {
                     while ((r.BaseStream.Position & 3) != 0) r.ReadByte();
                     while ((saida.Position & 3) != 0) w.Write((byte)0);
                     w.Write(LerBytes(r, ex ? 24 : 18));
-                    Campo(r, w, false); // classe do controle
-                    Campo(r, w, true);  // legenda ou ordinal de ícone
+                    Campo(r, w, false);
+                    Campo(r, w, true);
                     ushort extra = r.ReadUInt16();
                     w.Write(extra);
                     w.Write(LerBytes(r, ex ? extra : Math.Max(extra - 2, 0)));
