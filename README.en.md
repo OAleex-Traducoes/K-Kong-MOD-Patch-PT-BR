@@ -64,11 +64,9 @@ The sources and scripts used to edit the text and files are in [`src/Tools/`](sr
 | Romhacking | OAleex |
 | Translation | OAleex and Lucaz “BIG BOSS” Andrade |
 | Review | OAleex and Lucaz “BIG BOSS” Andrade |
-| Graphics Editing | OAleex (PC and PS2) |
-| Video Editing | *to be confirmed* |
+| Graphics Editing | OAleex |
 | Text Tool | Master Luc and OAleex |
 | File Tool | Aluigi |
-| Graphics Tool | N/A |
 | Testing | OAleex |
 | Installer | OAleex |
 

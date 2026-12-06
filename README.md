@@ -64,11 +64,9 @@ Os fontes e scripts usados na edição de textos e arquivos ficam em [`src/Tools
 | Romhacking | OAleex |
 | Tradução | OAleex e Lucaz “BIG BOSS” Andrade |
 | Revisão | OAleex e Lucaz “BIG BOSS” Andrade |
-| Edição de Gráficos | OAleex (PC e PS2) |
-| Edição de Vídeos | *a confirmar* |
+| Edição de Gráficos | OAleex |
 | Ferramenta de Textos | Master Luc e OAleex |
 | Ferramenta de Arquivos | Aluigi |
-| Ferramenta de Gráficos | N/A |
 | Testes | OAleex |
 | Instalador | OAleex |
 
