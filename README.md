@@ -1,6 +1,8 @@
 # K-Kong MOD Patch PT-BR
 
-Mod de tradução de fã para português do Brasil de *Peter Jackson's King Kong: The Official Game of the Movie*, distribuído como patch. Ele não inclui o jogo: só funciona aplicado sobre uma cópia original que você já tem.
+**Português (padrão)** · **English:** [README.en.md](README.en.md)
+
+Mod de tradução de fã para Português do Brasil de *Peter Jackson's King Kong: The Official Game of the Movie*, distribuído como patch. Ele não inclui o jogo: só funciona aplicado sobre uma cópia original que você já tem.
 
 É um projeto **gratuito, independente e sem fins comerciais**, feito por fãs que gostam do jogo e de romhacking. Ele não tem vínculo com a Ubisoft, a Universal ou qualquer outro titular de direitos.
 
@@ -32,7 +34,7 @@ A tradução estreou no PS2 em 2023. A `v2.0` atualiza a `v1.0` de PS2 e PC.
 ## Como instalar
 
 1. Descubra o ID da sua cópia na tabela acima.
-2. Baixe o `ID.zip` da sua edição quando o pacote estiver disponível.
+2. Baixe o ZIP da sua edição, no formato `KKong-PLATAFORMA-Patch-BR-ID.zip` (por exemplo, `KKong-X360-Patch-BR-555307D3.zip`), quando o pacote estiver disponível.
 3. Extraia o ZIP inteiro. A pasta `Patches` precisa ficar ao lado do executável.
 4. Abra `Assistente de Instalação (ID).exe` e siga os passos do `LEIA-ME.txt`.
 
@@ -69,6 +71,10 @@ Os fontes e scripts usados na edição de textos e arquivos ficam em [`src/Tools
 | Ferramenta de Gráficos | N/A |
 | Testes | OAleex |
 | Instalador | OAleex |
+
+## Licença
+
+O patch, a tradução e a documentação estão sob a [CC BY-NC-ND 4.0](LICENSE): compartilhe com crédito, sem fins comerciais e sem versões alteradas, o que inclui jogo com o patch já aplicado. A licença cobre só o trabalho do projeto, não o jogo.
 
 ## Direitos
 
