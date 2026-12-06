@@ -1,0 +1,80 @@
+Pseudocódigo do assistente de instalação
+
+O manifesto de cada edição define os identificadores aceitos, os destinos e a lista de deltas. O assistente leva essa configuração no executável e procura os deltas na pasta `Patches` ao lado dele.
+
+função iniciar_assistente(configuração):
+    deltas ← localizar_patches(pasta_do_executável, configuração)
+    cópia ← solicitar_cópia_original(configuração.plataforma)
+    validar_cópia(cópia, configuração)
+
+    destino ← solicitar_destino_quando_aplicável(configuração)
+    aguardar_confirmação()
+    validar_cópia(cópia, configuração)
+    conferir_deltas(deltas)
+
+    se configuração.plataforma = PC:
+        instalar_no_pc(cópia, configuração, deltas)
+    senão:
+        criar_imagem_traduzida(cópia, destino, configuração, deltas)
+
+função localizar_patches(pasta_do_executável, configuração):
+    para cada operação xdelta em configuração:
+        caminho ← resolver_caminho_relativo(pasta_do_executável, operação.patch)
+        exigir arquivo no caminho indicado dentro da pasta Patches
+        guardar (operação, caminho, checksum_esperado)
+    retornar lista de deltas
+
+função validar_cópia(cópia, configuração):
+    se configuração.plataforma = PC:
+        exigir executável e arquivos exigidos da instalação original
+        verificar as regras de compatibilidade configuradas para a edição
+    senão:
+        id ← ler_identificador_do_console(cópia, configuração.plataforma)
+        exigir id compatível com a edição selecionada
+
+função conferir_deltas(deltas):
+    para cada delta em deltas:
+        exigir SHA-256 igual ao esperado pelo assistente
+        exigir checksum interno nas janelas do xdelta
+
+função criar_imagem_traduzida(original, destino, configuração, deltas):
+    temporários ← preparar_área_de_trabalho()
+    tentar:
+        se configuração.usa_delta_na_imagem_inteira:
+            imagem ← aplicar_delta_validado(original, deltas[1], temporários)
+        senão:
+            árvore ← extrair_imagem(original, temporários)
+            para cada delta em deltas:
+                alvo ← resolver_caminho_relativo(árvore, delta.operação.destino)
+                saída ← aplicar_delta_validado(alvo, delta, temporários)
+                substituir alvo na árvore pela saída validada
+            imagem ← reconstruir_imagem(árvore, temporários)
+        mover imagem concluída para destino
+        mostrar caminho da imagem traduzida
+    em falha ou cancelamento:
+        informar o motivo e descartar saídas incompletas
+    sempre:
+        limpar temporários
+
+função instalar_no_pc(pasta, configuração, deltas):
+    exigir instalação da tradução ainda não registrada
+    iniciar registro de instalação
+    se pessoa selecionou backup:
+        salvar cópia dos arquivos que serão substituídos
+    tentar:
+        para cada operação xdelta em configuração:
+            origem ← resolver_caminho_relativo(pasta, operação.origem)
+            saída ← aplicar_delta_validado(origem, delta_da_operação, área_temporária)
+            aplicar saída validada no destino da operação
+            registrar alteração para desinstalação
+        concluir registro e mostrar confirmação
+    em falha ou cancelamento:
+        restaurar originais de que houver backup
+        remover arquivos criados na tentativa e limpar o registro incompleto
+
+função aplicar_delta_validado(origem, delta, temporários):
+    exigir fonte original compatível com a operação
+    saída ← criar_arquivo_temporário(temporários)
+    decodificar_xdelta(origem, delta, saída, verificar_checksums = verdadeiro)
+    exigir que a decodificação tenha concluído com sucesso
+    retornar saída

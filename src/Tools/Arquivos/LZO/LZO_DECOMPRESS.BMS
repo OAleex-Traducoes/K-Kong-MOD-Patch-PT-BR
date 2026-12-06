@@ -1,0 +1,17 @@
+# POP WW bin decompressor
+
+comtype lzo1x
+get NAME basename
+
+For
+    get DECOMP_SIZE long
+    if DECOMP_SIZE == 0
+        break
+    endif
+    get COMP_ZSIZE long
+    savepos OFFSET
+string FILENAME P "%NAME%.%dec%"
+    clog FILENAME OFFSET COMP_ZSIZE DECOMP_SIZE
+    goto COMP_ZSIZE 0 SEEK_CUR
+next
+

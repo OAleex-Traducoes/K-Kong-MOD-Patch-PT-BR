@@ -1,0 +1,116 @@
+# Peter Jackson's King Kong - Xbox 360 BIG archives (version 0x24).
+# Extracts stored resource bytes and reimports replacements of the same size.
+# Keep each resource in place because its size is also stored before its data.
+
+endian little
+idstring "BIG\x00"
+get VERSION long
+if VERSION != 0x24
+    print "Unsupported Xbox 360 BF version: %VERSION|x%."
+    cleanexit
+endif
+
+get ARCHIVE_SIZE asize
+get TOTAL_FILES long
+goto 0x20
+get TABLE_CAPACITY long
+get TABLE_COUNT long
+math TABLE_HEADER = 0x2c
+math FOLDERS_READ = 0
+math FILES_READ = 0
+
+for PAGE = 0 < TABLE_COUNT
+    goto TABLE_HEADER
+    get FILE_COUNT long
+    get FOLDER_COUNT long
+    get INDEX_OFFSET long
+    get NEXT_INDEX long
+
+    if FILE_COUNT u> TABLE_CAPACITY
+        print "Invalid file count in BF table %PAGE%."
+        cleanexit
+    endif
+
+    # Every file table reserves TABLE_CAPACITY slots, even if partly populated.
+    xmath RECORDS_OFFSET "INDEX_OFFSET + TABLE_CAPACITY * 8"
+    xmath FOLDERS_OFFSET "RECORDS_OFFSET + TABLE_CAPACITY * 0x58"
+    goto FOLDERS_OFFSET
+    for FOLDER = 0 < FOLDER_COUNT
+        goto 16 0 SEEK_CUR
+        get PARENT long
+        getdstring FOLDER_NAME 0x40
+        putarray 0 FOLDERS_READ PARENT
+        putarray 1 FOLDERS_READ FOLDER_NAME
+        math FOLDERS_READ + 1
+    next FOLDER
+
+    # Later tables can refer back to the folders from the first table.
+    for FILE = 0 < FILE_COUNT
+        xmath POINTER "INDEX_OFFSET + FILE * 8"
+        goto POINTER
+        get DATA_OFFSET long
+
+        xmath RECORD "RECORDS_OFFSET + FILE * 0x58"
+        goto RECORD
+        get FILE_SIZE long
+        goto 8 0 SEEK_CUR
+        get DIRECTORY long
+        goto 4 0 SEEK_CUR
+        getdstring FULL_NAME 0x40
+
+        for DEPTH = 0 < FOLDERS_READ
+            if DIRECTORY == 0xffffffff
+                break
+            endif
+            getarray FOLDER_NAME 1 DIRECTORY
+            getarray DIRECTORY 0 DIRECTORY
+            string FULL_NAME p "%s/%s" FOLDER_NAME FULL_NAME
+        next DEPTH
+        if DIRECTORY != 0xffffffff
+            print "Invalid folder chain for %FULL_NAME%."
+            cleanexit
+        endif
+
+        # Each resource starts with its four-byte size, outside the payload.
+        if DATA_OFFSET u> ARCHIVE_SIZE
+            print "Resource outside the archive: %FULL_NAME%."
+            cleanexit
+        endif
+        xmath REMAINING "ARCHIVE_SIZE - DATA_OFFSET"
+        if REMAINING u< 4
+            print "Missing resource header: %FULL_NAME%."
+            cleanexit
+        endif
+        math REMAINING - 4
+        if FILE_SIZE u> REMAINING
+            print "Truncated resource: %FULL_NAME%."
+            cleanexit
+        endif
+        math DATA_OFFSET + 4
+        if QUICKBMS_REIMPORT == 0
+            log FULL_NAME DATA_OFFSET FILE_SIZE
+        else
+            open "." FULL_NAME 1 HAS_REPLACEMENT
+            if HAS_REPLACEMENT != 0
+                get REPLACEMENT_SIZE asize 1
+                if REPLACEMENT_SIZE == FILE_SIZE
+                    log FULL_NAME DATA_OFFSET FILE_SIZE
+                else
+                    print "Skipping %FULL_NAME%: replacement size %REPLACEMENT_SIZE% must match %FILE_SIZE%."
+                endif
+            endif
+        endif
+    next FILE
+
+    math FILES_READ + FILE_COUNT
+    # The pointer addresses the next index; its header is 0x18 bytes earlier.
+    if NEXT_INDEX == 0xffffffff
+        break
+    endif
+    xmath TABLE_HEADER "NEXT_INDEX - 0x18"
+next PAGE
+
+if FILES_READ != TOTAL_FILES
+    print "Incomplete BF index: read %FILES_READ% of %TOTAL_FILES% entries."
+endif
+
